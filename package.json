@@ -13,16 +13,16 @@
     "deploy:api": "bash scripts/deploy-api.sh"
   },
   "dependencies": {
-    "@capacitor/camera": "^8.0.1",
-    "@capacitor/core": "^8.4.0",
-    "@capacitor/ios": "^8.4.0",
-    "@capacitor/splash-screen": "^8.0.1",
-    "@capacitor/status-bar": "^8.0.1",
-    "@capacitor/local-notifications": "^8.0.0"
+    "@vercel/node": "^5.1.14"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
+    "@capacitor/camera": "^8.0.1",
     "@capacitor/cli": "^8.4.0",
-    "@vercel/node": "^5.1.14"
+    "@capacitor/core": "^8.4.0",
+    "@capacitor/ios": "^8.4.0",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.1",
+    "@capacitor/status-bar": "^8.0.1"
   }
 }
