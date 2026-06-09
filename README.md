@@ -35,17 +35,32 @@ npm run ios        # sync + 打开 Xcode
 
 在 Xcode 中：选择 Team → Bundle ID（默认 `com.rearbase.storage`）→ Run。
 
-### 可选：部署 AI 识别 API
+### AI 识别 API（已部署）
 
-未配置 API 时，拍照识别会进入「待确认」演示模式。配置后走远程视觉模型：
+| 项目 | 地址 |
+|------|------|
+| Vercel 项目 | `storage` |
+| 生产环境 | **https://storage-kohl.vercel.app** |
+| 健康检查 | `curl 'https://storage-kohl.vercel.app/api/health?probe=1'` |
+
+未配置 `GEMINI_API_KEY` 时，拍照识别走本地演示模式。配置后与 inner-shelter-ios 一样使用 Gemini 视觉模型：
 
 ```bash
-npx vercel --prod
-# 环境变量：OPENAI_API_KEY 或 GEMINI_API_KEY
-cp config.example.js config.local.js
-# 编辑：window.STORAGE_API = 'https://your-api.vercel.app';
-npm run sync
+# 与 inner-shelter-ios 相同的 Google AI 密钥
+GEMINI_API_KEY=你的AIza密钥 bash scripts/set-gemini-env.sh
+npx vercel --prod --yes
+
+# 或一键部署（若已 export GEMINI_API_KEY）
+GEMINI_API_KEY=你的密钥 npm run deploy:api
 ```
+
+本地 `config.local.js`（已 gitignore）示例：
+
+```js
+window.STORAGE_API = 'https://storage-kohl.vercel.app';
+```
+
+然后 `npm run sync` 或 `npm run cap:sync`。
 
 ## 项目结构
 

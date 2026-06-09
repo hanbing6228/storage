@@ -1,6 +1,6 @@
 /* 大后方 · Object Anchors + Impulse Guard */
 
-const STORAGE_KEY = 'rearbase_v1';
+const STORAGE_KEY = 'rearbase_v2';
 
 const DEFAULT_STATE = {
   pts: 650,
@@ -8,6 +8,7 @@ const DEFAULT_STATE = {
   declines: 3,
   currentSpaceId: 'master',
   currentItemId: null,
+  activeContainerCode: null,
   analytics: [
     { name: 'Sony WH-1000XM5', price: 349, result: 'saved', pts: 350, ago: '3周前' },
     { name: 'Dyson 吹风机', price: 430, result: 'saved', pts: 430, ago: '1月前' },
@@ -30,40 +31,83 @@ const DEFAULT_STATE = {
     { emoji: '🐾', name: 'Maple 雨衣', sub: '玄关 · 顶层' },
   ],
   containers: [
-    { emoji: '🪞', name: '主卧镜柜后层', items: 3, confirmed: '3天前' },
-    { emoji: '👗', name: '主卧衣柜第三格', items: 2, confirmed: '今天' },
-    { emoji: '🧊', name: '厨房冰箱第二层', items: 2, confirmed: '1天前' },
+    { id: 'c1', code: 'RB-MS-001', spaceId: 'master', emoji: '🪞', name: '主卧镜柜后层', loc: '主卧·镜柜后层', layer: '后层', items: 3, confirmed: '3天前' },
+    { id: 'c2', code: 'RB-MS-002', spaceId: 'master', emoji: '👗', name: '主卧衣柜第三格', loc: '主卧·衣柜第三格', layer: '第三格', items: 2, confirmed: '今天' },
+    { id: 'c3', code: 'RB-KT-001', spaceId: 'kitchen', emoji: '🧊', name: '厨房冰箱第二层', loc: '厨房·冰箱第二层', layer: '第二层', items: 2, confirmed: '1天前' },
   ],
   items: [
-    { id: 'i1', spaceId: 'master', container: '容器·镜柜后层', emoji: '🌬️', name: 'Maple 止痒喷雾', loc: '镜子后第二层·底层被压', category: '护理', price: 18, expiry: '2026-06-14', pao: '12M', paoWeeks: 3, confidence: 73, spec: '100ml · 喷雾瓶', purchased: '2026-04-10', note: '被压在护手霜下面，左侧那瓶', kw: ['止痒', '喷雾', 'maple', '狗'] },
-    { id: 'i2', spaceId: 'master', container: '容器·镜柜后层', emoji: '🧴', name: 'Innisfree 视黄醇精华', loc: '镜柜第一层', category: '护肤', price: 42, expiry: '2026-06-10', pao: '6M', paoMonths: 5, confidence: 65, kw: ['精华', '视黄醇', '护肤'] },
-    { id: 'i3', spaceId: 'master', container: '容器·衣柜第三格', emoji: '🧼', name: '无菌枕巾（备用）', loc: '衣柜第三格·顶层', category: '寝具', qty: 9, confidence: 96, kw: ['枕巾', '无菌'] },
-    { id: 'i4', spaceId: 'master', container: '容器·衣柜第三格', emoji: '💊', name: '维生素 D3+K2', loc: '衣柜第三格·中层', category: '补剂', price: 28, expiry: '2026-09-01', confidence: 88, kw: ['维生素', 'd3', 'k2'] },
-    { id: 'i5', spaceId: 'kitchen', container: '冰箱', emoji: '🧀', name: '纯奶酪条', loc: '冰箱 2 层', category: '食品', confidence: 90, kw: ['奶酪', '食品'] },
-    { id: 'i6', spaceId: 'desk', container: '书桌', emoji: '📒', name: 'CFA 草稿本', loc: '书桌椅子上', category: '文具', confidence: 45, kw: ['cfa', '草稿', '笔记'] },
+    { id: 'i1', spaceId: 'master', containerId: 'c1', containerCode: 'RB-MS-001', container: 'RB-MS-001 · 镜柜后层', emoji: '🌬️', name: 'Maple 止痒喷雾', loc: '镜子后第二层·底层被压', category: '护理', price: 18, expiry: '2026-06-14', pao: '12M', confidence: 73, spec: '100ml · 喷雾瓶', purchased: '2026-04-10', note: '被压在护手霜下面，左侧那瓶', kw: ['止痒', '喷雾', 'maple', '狗'] },
+    { id: 'i2', spaceId: 'master', containerId: 'c1', containerCode: 'RB-MS-001', container: 'RB-MS-001 · 镜柜后层', emoji: '🧴', name: 'Innisfree 视黄醇精华', loc: '镜柜第一层', category: '护肤', price: 42, expiry: '2026-06-10', pao: '6M', confidence: 65, kw: ['精华', '视黄醇', '护肤'] },
+    { id: 'i3', spaceId: 'master', containerId: 'c2', containerCode: 'RB-MS-002', container: 'RB-MS-002 · 衣柜第三格', emoji: '🧼', name: '无菌枕巾（备用）', loc: '衣柜第三格·顶层', category: '寝具', qty: 9, confidence: 96, kw: ['枕巾', '无菌'] },
+    { id: 'i4', spaceId: 'master', containerId: 'c2', containerCode: 'RB-MS-002', container: 'RB-MS-002 · 衣柜第三格', emoji: '💊', name: '维生素 D3+K2', loc: '衣柜第三格·中层', category: '补剂', price: 28, expiry: '2026-09-01', confidence: 88, kw: ['维生素', 'd3', 'k2'] },
+    { id: 'i5', spaceId: 'kitchen', containerId: 'c3', containerCode: 'RB-KT-001', container: 'RB-KT-001 · 冰箱第二层', emoji: '🧀', name: '纯奶酪条', loc: '冰箱 2 层', category: '食品', confidence: 90, kw: ['奶酪', '食品'] },
+    { id: 'i6', spaceId: 'desk', containerId: null, containerCode: null, container: '书桌', emoji: '📒', name: 'CFA 草稿本', loc: '书桌椅子上', category: '文具', confidence: 45, kw: ['cfa', '草稿', '笔记'] },
   ],
 };
 
 let state = loadState();
 let selectedLayer = '顶层';
+let qrScanning = false;
+
+function migrateState(raw) {
+  const s = { ...DEFAULT_STATE, ...raw };
+  s.items = raw.items || DEFAULT_STATE.items;
+  s.containers = (raw.containers || DEFAULT_STATE.containers).map((c, i) => {
+    const base = DEFAULT_STATE.containers[i] || {};
+    return {
+      ...base,
+      ...c,
+      id: c.id || base.id || 'c' + (i + 1),
+      code: c.code || base.code || nextContainerCode(c.spaceId || 'master', s.containers.slice(0, i)),
+      spaceId: c.spaceId || base.spaceId || 'master',
+    };
+  });
+  s.items = s.items.map((it) => {
+    if (it.containerCode) return it;
+    const c = s.containers.find((x) => it.container?.includes(x.name) || it.loc?.includes(x.name?.slice(0, 4)));
+    if (c) {
+      return { ...it, containerId: c.id, containerCode: c.code, container: `${c.code} · ${c.name}` };
+    }
+    return it;
+  });
+  ensureGuard(s);
+  return s;
+}
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw), items: JSON.parse(raw).items || DEFAULT_STATE.items };
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('rearbase_v1');
+    if (raw) return migrateState(JSON.parse(raw));
   } catch (_) { /* ignore */ }
-  return structuredClone(DEFAULT_STATE);
+  const s = structuredClone(DEFAULT_STATE);
+  ensureGuard(s);
+  return s;
 }
 
 function persist() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   refreshPtsUI();
+  refreshBinUI();
+  syncContainerCounts();
+}
+
+function getContainer(code) {
+  return state.containers.find((c) => c.code === code);
+}
+
+function syncContainerCounts() {
+  state.containers.forEach((c) => {
+    c.items = state.items.filter((i) => i.containerCode === c.code || i.containerId === c.id).length;
+  });
+  state.spaces.forEach((sp) => {
+    sp.containers = state.containers.filter((c) => c.spaceId === sp.id).length;
+    sp.items = state.items.filter((i) => i.spaceId === sp.id).length;
+  });
 }
 
 function daysUntil(dateStr) {
   if (!dateStr) return null;
-  const d = Math.ceil((new Date(dateStr) - new Date()) / 86400000);
-  return d;
+  return Math.ceil((new Date(dateStr) - new Date()) / 86400000);
 }
 
 function expiryTag(item) {
@@ -82,11 +126,13 @@ function confClass(c) {
 
 // ── Navigation ──
 function goPage(id) {
+  if (id !== 'pg-scan') stopQrScanUi();
   document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if (id === 'pg-stats') renderStats();
-  if (id === 'pg-impulse') renderFrozen();
+  if (id === 'pg-impulse') { renderFrozen(); renderGuardUI(); }
   if (id === 'pg-ig-analytics') renderAnalytics();
+  if (id === 'pg-scan') { renderContainers(); refreshBinUI(); }
 }
 
 function switchTab(name) {
@@ -97,8 +143,11 @@ function switchTab(name) {
   if (el) el.classList.add('on');
 }
 
-// ── Sheets ──
 function openSheet(id) {
+  if (id === 'sh-add') updateAddBinPill();
+  if (id === 'sh-settings') renderSettings();
+  if (id === 'sh-guard') renderGuardSettings();
+  if (id === 'sh-new-container') fillNewContainerSpaces();
   document.getElementById(id).classList.add('open');
 }
 
@@ -109,12 +158,149 @@ function closeSheet(id) {
 
 document.querySelectorAll('.overlay').forEach((o) => {
   o.addEventListener('click', (e) => {
-    if (e.target === o) o.classList.remove('open');
+    if (e.target === o) {
+      o.classList.remove('open');
+      if (o.id === 'sh-add') resetAdd();
+    }
   });
 });
 
+// ── Active bin ──
+function setActiveContainer(code) {
+  state.activeContainerCode = code;
+  const c = getContainer(code);
+  persist();
+  refreshBinUI();
+  if (c) showQrResult(c);
+}
+
+function clearActiveBin() {
+  state.activeContainerCode = null;
+  persist();
+  refreshBinUI();
+  showToast('已清除当前箱码');
+}
+
+function refreshBinUI() {
+  const code = state.activeContainerCode;
+  const c = code ? getContainer(code) : null;
+  const banner = document.getElementById('activeBinBanner');
+  const pill = document.getElementById('addBinPill');
+  const txt = c ? `📦 当前箱位 ${c.code} · ${c.emoji} ${c.name}` : '📦 未选定容器 — 先扫箱码再入库';
+  if (banner) {
+    banner.textContent = txt;
+    banner.classList.toggle('active', !!c);
+  }
+  if (pill) pill.textContent = c ? `箱码：${c.code} · ${c.name}` : '箱码：未绑定（建议先扫码）';
+}
+
+function updateAddBinPill() {
+  refreshBinUI();
+}
+
+function showQrResult(c) {
+  const items = state.items.filter((i) => i.containerCode === c.code);
+  document.getElementById('qrResultTitle').textContent = `⬡ ${c.code} · ${c.name}`;
+  document.getElementById('qrResultBody').innerHTML = `
+    <div style="text-align:center;margin-bottom:14px;"><span style="font-size:48px;">${c.emoji}</span>
+      <div style="font-size:11px;color:var(--accent2);font-weight:700;margin-top:6px;">${c.code}</div>
+      <div style="font-size:12px;color:var(--text3);">${c.loc || ''}</div></div>
+    <div class="stitle">箱内 ${items.length} 件</div>
+    ${items.slice(0, 5).map((i) => `<div class="card icard" onclick="openDetail('${i.id}');closeSheet('sh-qr-result')"><div class="ithumb">${i.emoji}</div><div class="iinfo"><div class="iname">${i.name}</div><div class="iloc">${i.loc}</div></div></div>`).join('') || '<p class="hint-txt">空箱 · 可拍照入库</p>'}
+    <button class="btn-main" onclick="closeSheet('sh-qr-result');openSheet('sh-add')">+ 往此箱入库</button>
+    <button class="btn-ghost" style="margin-top:8px;" onclick="openContainerLabel('${c.id}')">打印箱码 QR</button>
+  `;
+  openSheet('sh-qr-result');
+}
+
+// ── QR scan ──
+async function toggleQrScan() {
+  if (qrScanning) { stopQrScanUi(); return; }
+  const btn = document.getElementById('btnQrStart');
+  if (btn) btn.textContent = '扫描中…';
+  qrScanning = true;
+  await startQrScanner('qr-reader', (code, err) => {
+    qrScanning = false;
+    if (btn) btn.textContent = '开启摄像头扫码';
+    if (err) { showToast('⚠ ' + err); return; }
+    const c = getContainer(code);
+    if (!c) { showToast('⚠ 未知箱码 ' + code); return; }
+    setActiveContainer(code);
+    showToast('✓ 已锁定 ' + code);
+  });
+}
+
+function stopQrScanUi() {
+  qrScanning = false;
+  const btn = document.getElementById('btnQrStart');
+  if (btn) btn.textContent = '开启摄像头扫码';
+  stopQrScanner();
+}
+
+// ── Containers ──
+function renderContainers() {
+  syncContainerCounts();
+  document.getElementById('containerList').innerHTML = state.containers.map((c) => {
+    const active = state.activeContainerCode === c.code ? ' bin-active' : '';
+    return `<div class="card bin-card${active}" onclick="setActiveContainer('${c.code}')">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:28px;">${c.emoji}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:600;">${c.name}</div>
+          <div class="code-sm">${c.code}</div>
+          <div style="font-size:11px;color:var(--text3);">${c.items} 件 · ${c.confirmed || '未确认'}</div>
+        </div>
+        <button class="mini-btn" onclick="event.stopPropagation();openContainerLabel('${c.id}')">QR</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function fillNewContainerSpaces() {
+  const sel = document.getElementById('ncSpace');
+  if (!sel) return;
+  sel.innerHTML = state.spaces.map((s) => `<option value="${s.id}">${s.emoji} ${s.name}</option>`).join('');
+}
+
+async function createContainer() {
+  const name = document.getElementById('ncName').value.trim();
+  if (!name) { showToast('请填写容器名称'); return; }
+  const spaceId = document.getElementById('ncSpace').value;
+  const code = nextContainerCode(spaceId, state.containers);
+  const c = {
+    id: 'c' + Date.now(),
+    code,
+    spaceId,
+    emoji: document.getElementById('ncEmoji').value.trim() || '📦',
+    name,
+    loc: document.getElementById('ncLoc').value.trim() || name,
+    layer: '',
+    items: 0,
+    confirmed: '今天',
+  };
+  state.containers.push(c);
+  persist();
+  renderContainers();
+  closeSheet('sh-new-container');
+  setActiveContainer(code);
+  openContainerLabel(c.id);
+  showToast('✓ 箱码 ' + code + ' 已创建');
+}
+
+async function openContainerLabel(containerId) {
+  const c = state.containers.find((x) => x.id === containerId);
+  if (!c) return;
+  document.getElementById('containerQrTitle').textContent = c.name;
+  document.getElementById('containerQrCode').textContent = c.code;
+  const canvas = document.getElementById('containerQrCanvas');
+  const ok = await renderQrToCanvas(canvas, c.code, 220);
+  if (!ok) showToast('QR 库加载中，请稍候重试');
+  openSheet('sh-container-qr');
+}
+
 // ── Render home ──
 function renderHome() {
+  syncContainerCounts();
   const expiring = state.items.filter((i) => {
     const d = daysUntil(i.expiry);
     return d != null && d <= 14;
@@ -129,7 +315,7 @@ function renderHome() {
     banner.style.display = 'none';
   }
 
-  document.getElementById('homeSub').textContent = `Object Anchors · ${state.spaces.length} spaces`;
+  document.getElementById('homeSub').textContent = `Object Anchors · ${state.spaces.length} spaces · ${state.containers.length} 箱位`;
   document.getElementById('widgetRow').innerHTML = state.widgets.map((w) =>
     `<div class="wchip"><div class="wchip-icon">${w.emoji}</div><div class="wchip-name">${w.name}</div><div class="wchip-sub">${w.sub}</div></div>`
   ).join('');
@@ -140,7 +326,7 @@ function renderHome() {
     return `<div class="spcard" onclick="openSpace('${s.id}')">
       <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
         <span style="font-size:16px;font-weight:700;">${s.emoji} ${s.name}</span>
-        <span style="font-size:10px;color:var(--text3);background:var(--surface3);padding:2px 8px;border-radius:10px;">${s.items}件·${s.containers}容器</span>
+        <span style="font-size:10px;color:var(--text3);background:var(--surface3);padding:2px 8px;border-radius:10px;">${s.items}件·${s.containers}箱</span>
       </div>
       <div style="font-size:10px;color:var(--text3);margin-bottom:4px;display:flex;justify-content:space-between;"><span>总置信度</span><span style="color:${color};">${s.confidence}%</span></div>
       <div class="cbar"><div class="cfill ${cc}" style="width:${s.confidence}%"></div></div>
@@ -152,17 +338,28 @@ function openSpace(spaceId) {
   state.currentSpaceId = spaceId;
   const space = state.spaces.find((s) => s.id === spaceId);
   document.getElementById('spaceTitle').textContent = `${space.emoji} ${space.name}`;
-  document.getElementById('spaceSub').textContent = `${space.items}件·${space.containers}容器`;
+  document.getElementById('spaceSub').textContent = `${space.items}件·${space.containers}箱`;
+
+  const bins = state.containers.filter((c) => c.spaceId === spaceId);
+  let html = '<div class="stitle">箱位 / 容器</div>';
+  bins.forEach((c) => {
+    html += `<div class="card bin-card" onclick="setActiveContainer('${c.code}');switchTab('scan')">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><span style="font-size:15px;font-weight:600;">${c.emoji} ${c.name}</span>
+          <div class="code-sm">${c.code} · ${c.items} 件</div></div>
+        <span class="mini-btn">扫码</span>
+      </div>
+    </div>`;
+  });
 
   const items = state.items.filter((i) => i.spaceId === spaceId);
   const groups = {};
   items.forEach((i) => {
-    const k = i.container || '其他';
+    const k = i.containerCode || i.container || '其他';
     if (!groups[k]) groups[k] = [];
     groups[k].push(i);
   });
 
-  let html = '';
   Object.entries(groups).forEach(([container, list]) => {
     html += `<div class="stitle">${container}</div>`;
     list.forEach((item) => {
@@ -179,7 +376,7 @@ function openSpace(spaceId) {
     });
   });
 
-  document.getElementById('spaceScroll').innerHTML = html || '<p style="color:var(--text3);font-size:13px;">暂无物品，点击底部 📷 存档</p>';
+  document.getElementById('spaceScroll').innerHTML = html || '<p style="color:var(--text3);font-size:13px;">暂无物品，扫箱码后拍照入库</p>';
   goPage('pg-space');
 }
 
@@ -194,6 +391,7 @@ function openDetail(itemId) {
       <div style="font-size:60px;">${item.emoji}</div>
       <div style="font-size:18px;font-weight:700;">${item.name}</div>
       <div style="font-size:12px;color:var(--text3);">${item.loc}</div>
+      ${item.containerCode ? `<div class="code-badge">${item.containerCode}</div>` : ''}
       <div class="itags" style="justify-content:center;">${item.category ? `<span class="tag t-cat">${item.category}</span>` : ''}${expiryTag(item)}</div>
     </div>
     ${item.confidence ? `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:4px;"><span>视觉置信度</span><span>${item.confidence}%</span></div><div class="cbar" style="height:5px;"><div class="cfill ${confClass(item.confidence)}" style="width:${item.confidence}%"></div></div></div>` : ''}
@@ -247,16 +445,14 @@ function saveEdit() {
 
 // ── Stats ──
 function renderStats() {
+  syncContainerCounts();
   const total = state.items.length;
   const value = state.items.reduce((s, i) => s + (i.price || 0), 0);
   const expiring = state.items.filter((i) => { const d = daysUntil(i.expiry); return d != null && d <= 14; }).length;
   const avgConf = Math.round(state.items.reduce((s, i) => s + (i.confidence || 80), 0) / Math.max(total, 1));
 
   const cats = {};
-  state.items.forEach((i) => {
-    const c = i.category || '其他';
-    cats[c] = (cats[c] || 0) + 1;
-  });
+  state.items.forEach((i) => { cats[i.category || '其他'] = (cats[i.category || '其他'] || 0) + 1; });
   const maxCat = Math.max(...Object.values(cats), 1);
 
   document.getElementById('statsScroll').innerHTML = `
@@ -264,7 +460,7 @@ function renderStats() {
       <div class="scard"><div class="snum" style="color:var(--accent2);">${total}</div><div class="slabel">📦 总物品</div></div>
       <div class="scard"><div class="snum" style="color:var(--green);">$${value}</div><div class="slabel">💰 资产估值</div></div>
       <div class="scard"><div class="snum" style="color:var(--orange);">${expiring}</div><div class="slabel">⏰ 即将过期</div></div>
-      <div class="scard"><div class="snum" style="color:var(--green);">${avgConf}%</div><div class="slabel">👁️ 平均置信</div></div>
+      <div class="scard"><div class="snum" style="color:var(--green);">${state.containers.length}</div><div class="slabel">📦 箱位数</div></div>
     </div>
     <div class="stitle">分类分布</div>
     ${Object.entries(cats).map(([label, count]) =>
@@ -275,7 +471,7 @@ function renderStats() {
       const d = daysUntil(i.expiry);
       const badge = d <= 3 ? 'eu' : d <= 14 ? 'es' : 'eo';
       const label = d <= 3 ? `紧急·${d}天` : d <= 14 ? `即将·${d}天` : `充裕·${d}天`;
-      return `<div class="eitem"><div class="eitem-info"><div class="eitem-name">${i.name}</div><div class="eitem-date">${i.expiry}</div></div><span class="ebadge ${badge}">${label}</span></div>`;
+      return `<div class="eitem"><div class="eitem-info"><div class="eitem-name">${i.name}</div><div class="eitem-date">${i.expiry} · ${i.containerCode || ''}</div></div><span class="ebadge ${badge}">${label}</span></div>`;
     }).join('')}
   `;
 }
@@ -293,6 +489,7 @@ function renderFrozen() {
     const pct = Math.min(100, (elapsed / totalMs) * 100);
     const hrs = Math.floor(remain / 3600000);
     const mins = Math.floor((remain % 3600000) / 60000);
+    const dup = findDuplicateInInventory(f.name);
     return `<div class="frozen-card" onclick="openFrozenDetail('${f.id}')">
       <div class="fc-top">
         <div class="fc-img">${f.emoji}</div>
@@ -307,9 +504,122 @@ function renderFrozen() {
         <div class="fc-timer-bar"><div class="fc-timer-fill" style="width:${100 - pct}%"></div></div>
         <div class="fc-timer-text">${hrs}h ${mins}m</div>
       </div>
-      ${f.duplicate ? `<div class="aob"><div class="aob-dot"></div><div class="aob-text">⚠ 大后方雷达：${f.duplicate}</div></div>` : ''}
+      ${dup ? `<div class="aob"><div class="aob-dot"></div><div class="aob-text">⚠ 大后方已有：${dup.name} (${dup.containerCode || dup.loc})</div></div>` : ''}
     </div>`;
-  }).join('');
+  }).join('') || '<p class="hint-txt">冷冻仓空着 — 这是好事</p>';
+}
+
+function findDuplicateInInventory(name) {
+  const q = name.toLowerCase().slice(0, 4);
+  return state.items.find((i) => i.name.toLowerCase().includes(q) || (i.kw && i.kw.some((k) => name.toLowerCase().includes(k))));
+}
+
+function renderGuardUI() {
+  const g = ensureGuard(state);
+  const card = document.getElementById('shieldCard');
+  const active = isShoppingShieldActive(g);
+  const remain = formatRemain(shoppingShieldRemainMs(g));
+
+  if (card) {
+    card.innerHTML = active
+      ? `<div class="shield-on"><div class="shield-title">🛡️ 购物冷冻盾 · 开启中</div><div class="shield-sub">剩余 ${remain} · 打开淘宝/京东前先来这里</div>
+         <button class="btn-fox" style="margin-top:10px;" onclick="deactivateShield()">解除冷冻盾</button></div>`
+      : `<div class="shield-off"><div class="shield-title">购物冲动高发期？</div><div class="shield-sub">开启 24h 冷冻盾 + 每日别买提醒</div>
+         <button class="btn-main" style="margin-top:10px;" onclick="activateShield(24)">开启 24h 冷冻盾</button></div>`;
+  }
+
+  document.getElementById('appBlockList').innerHTML = g.blockedApps.map((a) =>
+    `<div class="app-row">
+      <span class="app-emoji">${a.emoji}</span>
+      <div class="app-info" onclick="tapBlockedApp('${a.id}')"><div class="app-name">${a.name}</div><div class="app-tip">${active && a.enabled ? '🛡️ 冷冻中 · ' : ''}${a.tip || ''}</div></div>
+      <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="toggleBlockedApp('${a.id}', this.checked)"><span></span></label>
+    </div>`
+  ).join('');
+}
+
+function tapBlockedApp(id) {
+  const g = ensureGuard(state);
+  const a = g.blockedApps.find((x) => x.id === id);
+  if (!a?.enabled) { showToast('该 App 未列入冷冻名单'); return; }
+  if (isShoppingShieldActive(g)) {
+    const dup = state.frozen?.length ? `冷冻仓里有 ${state.frozen.length} 件待决定` : '冷冻仓是空的';
+    showToast(`🦊 别急着打开${a.name} · ${dup}`);
+    openSheet('sh-guard');
+    return;
+  }
+  showToast(a.tip || `已监控 ${a.name} · 开启冷冻盾后生效`);
+}
+
+function renderGuardSettings() {
+  const g = ensureGuard(state);
+  document.getElementById('guardSettingsBody').innerHTML = `
+    <div class="fg"><div class="fl">冷冻盾默认时长</div>
+      <select class="fi" id="gHours" onchange="state.guard.freezeHours=+this.value;persist()">
+        ${[12, 24, 48, 72].map((h) => `<option value="${h}" ${g.freezeHours === h ? 'selected' : ''}>${h} 小时</option>`).join('')}
+      </select>
+    </div>
+    <div class="app-row">
+      <span>🔔</span><div class="app-info"><div class="app-name">每日别买提醒</div><div class="app-tip">每晚提醒先看冷冻仓</div></div>
+      <label class="toggle"><input type="checkbox" ${g.dailyReminder ? 'checked' : ''} onchange="toggleDailyReminder(this.checked)"><span></span></label>
+    </div>
+    <div class="fg"><div class="fl">提醒时间</div>
+      <input class="fi" type="number" min="0" max="23" value="${g.reminderHour}" onchange="state.guard.reminderHour=+this.value;scheduleGuardNotifications(state.guard);persist()">
+    </div>
+    <button class="btn-ghost" onclick="openScreenTimeGuide()">📱 iOS 屏幕使用时间教程</button>
+    <p class="hint-txt">真机无法由 App 直接冻结淘宝等应用，需配合系统「App 限额」使用。</p>
+  `;
+}
+
+function activateShield(hours) {
+  activateShoppingShield(ensureGuard(state), hours || state.guard.freezeHours);
+  persist();
+  scheduleGuardNotifications(state.guard);
+  renderGuardUI();
+  showToast(`🛡️ 冷冻盾已开 ${hours || state.guard.freezeHours}h`);
+}
+
+function deactivateShield() {
+  deactivateShoppingShield(ensureGuard(state));
+  persist();
+  scheduleGuardNotifications(state.guard);
+  renderGuardUI();
+  showToast('冷冻盾已关闭');
+}
+
+function toggleBlockedApp(id, on) {
+  const a = state.guard.blockedApps.find((x) => x.id === id);
+  if (a) { a.enabled = on; persist(); }
+}
+
+function toggleDailyReminder(on) {
+  state.guard.dailyReminder = on;
+  persist();
+  scheduleGuardNotifications(state.guard);
+}
+
+function addToFrozen() {
+  const name = document.getElementById('fzName').value.trim();
+  const price = parseFloat(document.getElementById('fzPrice').value) || 0;
+  if (!name) { showToast('请填写商品名'); return; }
+  const hours = parseInt(document.getElementById('fzHours').value, 10) || 24;
+  const dup = findDuplicateInInventory(name);
+  state.frozen.unshift({
+    id: 'f' + Date.now(),
+    emoji: '🛍️',
+    name,
+    price,
+    source: document.getElementById('fzSource').value.trim() || '手动入库',
+    frozenAt: Date.now(),
+    hoursTotal: hours,
+    duplicate: dup ? `已有 ${dup.name}` : undefined,
+  });
+  activateShoppingShield(ensureGuard(state), hours);
+  persist();
+  scheduleGuardNotifications(state.guard);
+  closeSheet('sh-freeze-add');
+  renderFrozen();
+  renderGuardUI();
+  showToast('❄️ 已冷冻 · 别买提醒已设');
 }
 
 function openFrozenDetail(id) {
@@ -319,7 +629,7 @@ function openFrozenDetail(id) {
   document.getElementById('frozenSheetBody').innerHTML = `
     <div style="text-align:center;padding:16px 0;"><div style="font-size:52px;">${f.emoji}</div><div style="font-size:20px;font-weight:800;color:var(--red);">$${f.price.toLocaleString()}</div></div>
     <div class="dec-row">
-      <button class="dec-no" onclick="igDecline('sh-frozen-detail','${f.name}',${f.price})">✓ 不买了 · +${f.price}PTS</button>
+      <button class="dec-no" onclick="igDecline('sh-frozen-detail','${f.name.replace(/'/g, '')}',${f.price})">✓ 不买了 · +${Math.round(f.price)}PTS</button>
       <button class="dec-yes" onclick="closeSheet('sh-frozen-detail');goPage('pg-fox-lock')">继续冻着</button>
     </div>
   `;
@@ -342,7 +652,7 @@ function renderAnalytics() {
 }
 
 function igDecline(sheetId, name, amount) {
-  const ptsGain = typeof amount === 'number' ? amount : parseInt(String(amount).replace(/[^0-9]/g, ''), 10) || 50;
+  const ptsGain = typeof amount === 'number' ? Math.round(amount) : parseInt(String(amount).replace(/[^0-9]/g, ''), 10) || 50;
   state.pts += ptsGain;
   state.savedTotal += ptsGain;
   state.declines += 1;
@@ -364,7 +674,7 @@ function refreshPtsUI() {
 }
 
 function redeemReward(name, cost) {
-  if (state.pts < cost) { showToast('⚠ PTS 不足，继续拦截冲动来积累！'); return; }
+  if (state.pts < cost) { showToast('⚠ PTS 不足'); return; }
   state.pts -= cost;
   persist();
   showToast('🎁 已兑换：' + name);
@@ -384,15 +694,38 @@ function liveSearch(q) {
   const ql = q.toLowerCase();
   const found = state.items.filter((i) =>
     i.name.toLowerCase().includes(ql) ||
+    (i.containerCode && i.containerCode.toLowerCase().includes(ql)) ||
     (i.kw && i.kw.some((k) => k.includes(ql) || ql.includes(k)))
   );
   if (!found.length) { out.style.display = 'none'; return; }
   out.style.display = 'block';
   out.innerHTML = `<div class="stitle">🔍 结果·${found.length}件</div>` +
-    found.map((i) => `<div class="card icard" onclick="openDetail('${i.id}')"><div class="ithumb">${i.emoji}</div><div class="iinfo"><div class="iname">${i.name}</div><div class="iloc">📍 ${i.loc}</div></div></div>`).join('');
+    found.map((i) => `<div class="card icard" onclick="openDetail('${i.id}')"><div class="ithumb">${i.emoji}</div><div class="iinfo"><div class="iname">${i.name}</div><div class="iloc">${i.containerCode || ''} · ${i.loc}</div></div></div>`).join('');
 }
 
-// ── Add item ──
+// ── Image / AI ──
+function compressImage(dataUrl, maxSide) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.width;
+      let h = img.height;
+      const max = maxSide || 1280;
+      if (w > max || h > max) {
+        if (w > h) { h = Math.round(h * max / w); w = max; }
+        else { w = Math.round(w * max / h); h = max; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
 function resetAdd() {
   ['sadd-upload', 'sadd-loading', 'sadd-result', 'sadd-manual'].forEach((id) => {
     const el = document.getElementById(id);
@@ -425,20 +758,23 @@ function handleAddPhoto(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = (ev) => {
-    const dataUrl = ev.target.result;
+  reader.onload = async (ev) => {
+    const compressed = await compressImage(ev.target.result);
     document.getElementById('sadd-upload').style.display = 'none';
     document.getElementById('sadd-loading').style.display = 'block';
-    document.getElementById('prev2').innerHTML = `<img src="${dataUrl}" alt="preview"><button class="retake" onclick="resetAdd()">重拍</button>`;
-    analyzeImage(dataUrl, file.type, (result) => {
+    document.getElementById('loadTxt').textContent = 'AI 识别中…';
+    document.getElementById('prev2').innerHTML = `<img src="${compressed}" alt="preview"><button class="retake" onclick="resetAdd()">重拍</button>`;
+    analyzeImage(compressed, 'image/jpeg', (result, err) => {
       document.getElementById('sadd-loading').style.display = 'none';
       document.getElementById('sadd-result').style.display = 'block';
+      if (err) showToast('⚠ ' + err);
       document.getElementById('aiN').value = result.name || '';
       document.getElementById('aiC').value = result.category || '';
       document.getElementById('aiPAO').value = result.pao || '';
       if (result.expiry) document.getElementById('fExp').value = result.expiry;
       if (result.spec) document.getElementById('fSpec').value = result.spec;
       if (result.price) document.getElementById('fPrice').value = result.price;
+      if (result.emoji) window._lastAiEmoji = result.emoji;
     });
   };
   reader.readAsDataURL(file);
@@ -455,63 +791,73 @@ async function analyzeImage(dataUrl, mimeType, cb) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: b64, mimeType }),
       });
-      if (resp.ok) { cb(await resp.json()); return; }
-    } catch (_) { /* fall through */ }
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok) { cb(data, null); return; }
+      const msg = data.hint || data.detail || data.error || `API ${resp.status}`;
+      cb({ name: '', category: '', pao: '', expiry: '', spec: '', price: '' }, msg);
+      return;
+    } catch (e) {
+      cb({ name: '', category: '' }, '网络错误，请检查 API 或手动填写');
+      return;
+    }
   }
 
-  // On-device demo recognition
   setTimeout(() => {
     cb({
       name: '待确认物品',
       category: '其他',
-      description: '已拍照，请确认名称',
+      description: '未配置 API · 请手动确认',
       pao: '',
       expiry: '',
       spec: '',
       price: '',
-    });
-  }, 1200);
+      emoji: '📦',
+    }, '未配置 STORAGE_API · 演示模式');
+  }, 800);
+}
+
+function buildItemFromForm(name) {
+  const bin = state.activeContainerCode ? getContainer(state.activeContainerCode) : null;
+  const locInput = document.getElementById('fLoc')?.value || document.getElementById('mLoc')?.value || '';
+  const loc = locInput ? locInput + '·' + selectedLayer : (bin ? bin.loc + '·' + selectedLayer : '未指定·' + selectedLayer);
+  return {
+    id: 'i' + Date.now(),
+    spaceId: bin?.spaceId || state.currentSpaceId || 'master',
+    containerId: bin?.id || null,
+    containerCode: bin?.code || null,
+    container: bin ? `${bin.code} · ${bin.name}` : '新存档',
+    emoji: window._lastAiEmoji || '📦',
+    name,
+    loc,
+    category: document.getElementById('aiC')?.value || '其他',
+    price: parseFloat(document.getElementById('fPrice')?.value || document.getElementById('mPrice')?.value) || undefined,
+    expiry: document.getElementById('fExp')?.value || document.getElementById('mExp')?.value || undefined,
+    pao: document.getElementById('aiPAO')?.value || undefined,
+    spec: document.getElementById('fSpec')?.value || undefined,
+    confidence: bin ? 92 : 75,
+    kw: name.toLowerCase().split(/\s+/),
+    archivedAt: new Date().toISOString().slice(0, 10),
+  };
 }
 
 function saveItem() {
   const name = document.getElementById('aiN').value.trim();
   if (!name) { showToast('请填写物品名称'); return; }
-  state.items.push({
-    id: 'i' + Date.now(),
-    spaceId: state.currentSpaceId || 'master',
-    container: '新存档',
-    emoji: '📦',
-    name,
-    loc: (document.getElementById('fLoc').value || '未指定') + '·' + selectedLayer,
-    category: document.getElementById('aiC').value || '其他',
-    price: parseFloat(document.getElementById('fPrice').value) || undefined,
-    expiry: document.getElementById('fExp').value || undefined,
-    pao: document.getElementById('aiPAO').value || undefined,
-    spec: document.getElementById('fSpec').value || undefined,
-    confidence: 85,
-    kw: name.toLowerCase().split(/\s+/),
-  });
+  if (!state.activeContainerCode) {
+    if (!confirm('未扫箱码 — 仍要入库吗？建议先扫容器 QR。')) return;
+  }
+  state.items.push(buildItemFromForm(name));
+  window._lastAiEmoji = null;
   persist();
   renderHome();
   closeSheet('sh-add');
-  showToast('⚡ 已存档·记忆已卸载');
+  showToast('⚡ 已入库 ' + (state.activeContainerCode || ''));
 }
 
 function saveManualItem() {
   const name = document.getElementById('mName').value.trim();
   if (!name) { showToast('请填写物品名称'); return; }
-  state.items.push({
-    id: 'i' + Date.now(),
-    spaceId: 'master',
-    container: '手动存档',
-    emoji: '📦',
-    name,
-    loc: document.getElementById('mLoc').value || '未指定',
-    price: parseFloat(document.getElementById('mPrice').value) || undefined,
-    expiry: document.getElementById('mExp').value || undefined,
-    confidence: 70,
-    kw: [name.toLowerCase()],
-  });
+  state.items.push(buildItemFromForm(name));
   persist();
   renderHome();
   closeSheet('sh-add');
@@ -521,18 +867,21 @@ function saveManualItem() {
 function doomDone() {
   state.pts += 50;
   persist();
-  showToast('🎉 完成！+50 PTS 已充能');
+  showToast('🎉 完成！+50 PTS');
 }
 
-// ── Containers on scan page ──
-function renderContainers() {
-  document.getElementById('containerList').innerHTML = state.containers.map((c) =>
-    `<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
-      <div style="font-size:28px;">${c.emoji}</div>
-      <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${c.name}</div><div style="font-size:11px;color:var(--text3);">${c.items}件物品 · ${c.confirmed}确认</div></div>
-      <div style="font-size:10px;color:var(--green);font-weight:600;">⬡ QR绑定</div>
-    </div>`
-  ).join('');
+function renderSettings() {
+  document.getElementById('settingsApi').textContent = window.STORAGE_API || '未配置（演示）';
+  document.getElementById('settingsBin').textContent = state.activeContainerCode || '无';
+}
+
+function exportInventory() {
+  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), items: state.items, containers: state.containers }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rearbase-inventory.json';
+  a.click();
+  showToast('已导出库存 JSON');
 }
 
 // ── Toast & clock ──
@@ -542,25 +891,14 @@ function showToast(msg) {
   t.className = 'toast';
   t.textContent = msg;
   document.getElementById('app').appendChild(t);
-  setTimeout(() => t.remove(), 2600);
+  setTimeout(() => t.remove(), 3200);
 }
 
 function tick() {
   const now = new Date();
-  document.getElementById('clock').textContent =
-    now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+  const el = document.getElementById('clock');
+  if (el) el.textContent = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
 }
-
-// ── QR decoration ──
-(function initQr() {
-  const g = document.getElementById('qrDeco');
-  if (!g) return;
-  for (let i = 0; i < 49; i++) {
-    const c = document.createElement('div');
-    c.style.cssText = 'background:white;border-radius:1px;opacity:' + (Math.random() > 0.4 ? '1' : '0');
-    g.appendChild(c);
-  }
-})();
 
 // ── Breath timer ──
 (function initBreath() {
@@ -577,18 +915,22 @@ function tick() {
   }, 1000);
 })();
 
-// ── Capacitor init (injected globally in native shell) ──
 function initNative() {
   const cap = window.Capacitor;
   if (!cap?.isNativePlatform?.()) return;
+  document.body.classList.add('native');
   const StatusBar = cap.Plugins?.StatusBar;
   if (StatusBar?.setStyle) StatusBar.setStyle({ style: 'DARK' });
+  scheduleGuardNotifications(ensureGuard(state));
 }
 
 // ── Boot ──
 tick();
 setInterval(tick, 30000);
+syncContainerCounts();
 renderHome();
 renderContainers();
 refreshPtsUI();
+refreshBinUI();
+renderGuardUI();
 initNative();

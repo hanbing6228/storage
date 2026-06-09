@@ -21,7 +21,7 @@
   <div class="page active" id="pg-home">
     <div class="ph">
       <div><div class="ptitle">视线永存</div><div class="psub" id="homeSub">Object Anchors</div></div>
-      <div class="hbtn" title="设置">⬡</div>
+      <div class="hbtn" onclick="openSheet('sh-settings')" title="设置">⚙️</div>
     </div>
     <div class="sbar"><span>🔍</span><input placeholder="狗用的 · 止痒 · 备用枕巾…" oninput="liveSearch(this.value)" id="hsearch"></div>
     <div class="scroll">
@@ -85,7 +85,13 @@
         <div class="ig-hero-sub" id="igSub">4 次冲动 · 3 次成功放下</div>
         <div class="pts-chip" onclick="goPage('pg-shop')">⬡ <span id="igPts">650</span> PTS 已积累 →</div>
       </div>
-      <div class="stitle">📲 从购物 App 分享</div>
+      <div class="shield-card" id="shieldCard"></div>
+      <div class="stitle">🛡️ 购物 App 冷冻盾</div>
+      <div id="appBlockList"></div>
+      <button class="btn-ghost" style="margin-bottom:8px;" onclick="openScreenTimeGuide()">📱 配合 iOS 屏幕使用时间</button>
+      <button class="btn-ghost" style="margin-bottom:14px;" onclick="openSheet('sh-guard')">⚙️ 冷冻盾设置</button>
+      <div class="stitle">📲 冲动入库 · 分享 / 手动</div>
+      <button class="btn-main" style="margin-bottom:10px;" onclick="openSheet('sh-freeze-add')">+ 把想买的商品送进冷冻仓</button>
       <div class="share-sim" onclick="openSheet('sh-share-input')">
         <div class="share-prod">🎧</div>
         <div class="share-info">
@@ -121,30 +127,25 @@
 
   <!-- SCAN -->
   <div class="page" id="pg-scan">
-    <div class="ph"><div><div class="ptitle">扫码归档</div><div class="psub">定位容器 · AI 识别物品</div></div></div>
+    <div class="ph"><div><div class="ptitle">扫码归档</div><div class="psub">扫箱码 · 拍照入库 · 仓库式管理</div></div></div>
     <div class="scroll">
-      <div class="stitle">📸 拍照 · AI 识别存档</div>
+      <div class="active-bin" id="activeBinBanner">📦 未选定容器 — 先扫箱码再入库</div>
+      <div class="stitle">⬡ 扫描容器二维码</div>
+      <div class="qr-reader-wrap">
+        <div id="qr-reader" class="qr-reader"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-main" id="btnQrStart" onclick="toggleQrScan()">开启摄像头扫码</button>
+        <button class="btn-ghost" onclick="stopQrScanUi()">停止</button>
+      </div>
+      <div class="stitle">📸 入库 · 拍照 AI 识别</div>
       <label class="upload" for="scanPhotoInput">
         <input type="file" id="scanPhotoInput" accept="image/*" capture="environment" onchange="handleScanPhoto(event)">
         <div style="font-size:32px;margin-bottom:8px;">📷</div>
-        <div style="font-size:13px;color:var(--text2);">拍一张 · AI 自动识别物品</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:3px;">或从相册选择</div>
+        <div style="font-size:13px;color:var(--text2);">拍物品 · 自动归入当前箱码</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px;">建议先扫容器 QR</div>
       </label>
-      <div class="stitle">⬡ 扫描容器 QR / NFC</div>
-      <div class="qr-frame">
-        <div id="qrDeco" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:100px;height:100px;opacity:0.12;"></div>
-        <div style="position:absolute;inset:28px;pointer-events:none;">
-          <div style="position:absolute;top:0;left:0;width:28px;height:28px;border-top:3px solid var(--accent);border-left:3px solid var(--accent);border-radius:3px 0 0 0;"></div>
-          <div style="position:absolute;top:0;right:0;width:28px;height:28px;border-top:3px solid var(--accent);border-right:3px solid var(--accent);border-radius:0 3px 0 0;"></div>
-          <div style="position:absolute;bottom:0;left:0;width:28px;height:28px;border-bottom:3px solid var(--accent);border-left:3px solid var(--accent);border-radius:0 0 0 3px;"></div>
-          <div style="position:absolute;bottom:0;right:0;width:28px;height:28px;border-bottom:3px solid var(--accent);border-right:3px solid var(--accent);border-radius:0 0 3px 0;"></div>
-        </div>
-        <div class="qr-scanline" id="qsl"></div>
-        <div style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:var(--accent2);font-size:10px;font-weight:600;letter-spacing:.5px;padding:3px 11px;border-radius:20px;">对准容器二维码</div>
-      </div>
-      <button class="btn-main" style="margin-bottom:10px;" onclick="openSheet('sh-qr-result')">模拟扫描「主卧镜柜」</button>
-      <button class="btn-ghost" onclick="showToast('📱 NFC 感应中…请靠近标签')">📱 NFC 感应</button>
-      <div class="stitle">📦 已绑定容器</div>
+      <div class="stitle">📦 容器 / 箱位 <span class="stitle-act" onclick="openSheet('sh-new-container')">+ 新建</span></div>
       <div id="containerList"></div>
     </div>
   </div>
@@ -255,6 +256,7 @@
             <div class="fg"><div class="fl">分类</div><input class="fi" id="aiC" placeholder="分类"></div>
             <div class="fg"><div class="fl">PAO</div><input class="fi" id="aiPAO" placeholder="6M / 12M"></div>
           </div>
+          <div class="bin-pill" id="addBinPill">箱码：未绑定</div>
           <div class="fg"><div class="fl">📍 放在哪儿</div><input class="fi" id="fLoc" placeholder="主卧镜子后面…"></div>
           <div class="fg"><div class="fl">图层</div><div class="lp" id="layerPick"><div class="lo sel" data-layer="顶层">顶层</div><div class="lo" data-layer="中层">中层</div><div class="lo" data-layer="底层">底层</div></div></div>
           <div class="frow">
@@ -339,18 +341,90 @@
 
   <!-- SHEET: QR RESULT -->
   <div class="overlay" id="sh-qr-result">
-    <div class="sheet" style="max-height:65%;">
+    <div class="sheet" style="max-height:70%;">
       <div class="sh"></div>
-      <div class="shdr"><span class="shtitle">⬡ 已扫描：主卧镜柜后层</span><button class="shclose" onclick="closeSheet('sh-qr-result')">✕</button></div>
+      <div class="shdr"><span class="shtitle" id="qrResultTitle">⬡ 已扫描容器</span><button class="shclose" onclick="closeSheet('sh-qr-result')">✕</button></div>
+      <div class="shscroll" id="qrResultBody"></div>
+    </div>
+  </div>
+
+  <!-- SHEET: CONTAINER QR LABEL -->
+  <div class="overlay" id="sh-container-qr">
+    <div class="sheet">
+      <div class="sh"></div>
+      <div class="shdr"><span class="shtitle" id="containerQrTitle">箱码标签</span><button class="shclose" onclick="closeSheet('sh-container-qr')">✕</button></div>
+      <div class="shscroll" style="text-align:center;">
+        <canvas id="containerQrCanvas" class="qr-canvas"></canvas>
+        <div class="code-badge" id="containerQrCode"></div>
+        <p class="hint-txt">打印或截图贴到箱子上 · 扫码即可定位入库</p>
+        <button class="btn-main" onclick="showToast('长按图片可保存到相册')">保存标签</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEET: NEW CONTAINER -->
+  <div class="overlay" id="sh-new-container">
+    <div class="sheet">
+      <div class="sh"></div>
+      <div class="shdr"><span class="shtitle">📦 新建容器 / 箱位</span><button class="shclose" onclick="closeSheet('sh-new-container')">✕</button></div>
       <div class="shscroll">
-        <button class="btn-main" onclick="closeSheet('sh-qr-result');showToast('✓ 容器已确认')">✓ 确认当前状态</button>
-        <button class="btn-ghost" style="margin-top:8px;" onclick="openSheet('sh-add');closeSheet('sh-qr-result')">+ 往这个容器加物品</button>
+        <div class="fg"><div class="fl">名称</div><input class="fi" id="ncName" placeholder="主卧镜柜后层"></div>
+        <div class="fg"><div class="fl">所属空间</div><select class="fi" id="ncSpace"></select></div>
+        <div class="fg"><div class="fl">表情</div><input class="fi" id="ncEmoji" value="📦" maxlength="4"></div>
+        <div class="fg"><div class="fl">位置描述</div><input class="fi" id="ncLoc" placeholder="主卧·镜柜第二层"></div>
+        <button class="btn-main" onclick="createContainer()">生成箱码 + QR 标签</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEET: GUARD SETTINGS -->
+  <div class="overlay" id="sh-guard">
+    <div class="sheet">
+      <div class="sh"></div>
+      <div class="shdr"><span class="shtitle">🦊 冷冻盾设置</span><button class="shclose" onclick="closeSheet('sh-guard')">✕</button></div>
+      <div class="shscroll" id="guardSettingsBody"></div>
+    </div>
+  </div>
+
+  <!-- SHEET: FREEZE ADD -->
+  <div class="overlay" id="sh-freeze-add">
+    <div class="sheet">
+      <div class="sh"></div>
+      <div class="shdr"><span class="shtitle">❄️ 送入冷冻仓</span><button class="shclose" onclick="closeSheet('sh-freeze-add')">✕</button></div>
+      <div class="shscroll">
+        <div class="fg"><div class="fl">商品名称</div><input class="fi" id="fzName" placeholder="想买的耳机 / 护肤品…"></div>
+        <div class="frow">
+          <div class="fg"><div class="fl">价格 $</div><input class="fi" id="fzPrice" type="number" placeholder="0"></div>
+          <div class="fg"><div class="fl">来源</div><input class="fi" id="fzSource" placeholder="淘宝 / 京东…"></div>
+        </div>
+        <div class="fg"><div class="fl">冷冻时长</div>
+          <select class="fi" id="fzHours"><option value="24">24 小时</option><option value="48">48 小时</option><option value="72">72 小时</option></select>
+        </div>
+        <button class="btn-main" onclick="addToFrozen()">❄️ 冷冻 · 开启别买提醒</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEET: SETTINGS -->
+  <div class="overlay" id="sh-settings">
+    <div class="sheet">
+      <div class="sh"></div>
+      <div class="shdr"><span class="shtitle">⚙️ 设置</span><button class="shclose" onclick="closeSheet('sh-settings')">✕</button></div>
+      <div class="shscroll">
+        <div class="drow"><span class="drow-l">API</span><span class="drow-v" id="settingsApi">—</span></div>
+        <div class="drow"><span class="drow-l">当前箱码</span><span class="drow-v" id="settingsBin">—</span></div>
+        <button class="btn-ghost" style="margin-top:12px;" onclick="clearActiveBin()">清除当前箱码</button>
+        <button class="btn-ghost" style="margin-top:8px;" onclick="exportInventory()">导出库存 JSON</button>
       </div>
     </div>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script src="config.js"></script>
+<script src="qr.js"></script>
+<script src="guard.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

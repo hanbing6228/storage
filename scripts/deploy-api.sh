@@ -11,8 +11,14 @@ if ! command -v npx &>/dev/null; then
   exit 1
 fi
 
+if [ -n "${GEMINI_API_KEY:-}" ]; then
+  echo ""
+  echo "1. 写入 GEMINI_API_KEY"
+  bash scripts/set-gemini-env.sh
+fi
+
 echo ""
-echo "1. 部署到生产环境"
+echo "2. 部署到生产环境"
 DEPLOY_OUT=$(npx vercel --prod --yes 2>&1 | tee /dev/stderr)
 DEPLOY_URL=$(echo "$DEPLOY_OUT" | grep -oE 'https://[a-zA-Z0-9.-]+\.vercel\.app' | tail -1)
 
@@ -22,14 +28,14 @@ if [ -z "$DEPLOY_URL" ]; then
 fi
 
 echo ""
-echo "2. 写入 config.local.js"
+echo "3. 写入 config.local.js"
 cat > config.local.js <<EOF
 window.STORAGE_API = '${DEPLOY_URL}';
 EOF
 
 echo "   API URL: ${DEPLOY_URL}"
 echo ""
-echo "3. 同步到 iOS"
+echo "4. 同步到 iOS"
 npm run cap:sync
 
 echo ""
@@ -37,4 +43,6 @@ echo "=== 完成 ==="
 echo "健康检查:"
 echo "  curl '${DEPLOY_URL}/api/health?probe=1'"
 echo ""
-echo "若 AI 未配置，在 Vercel 项目设置 GEMINI_API_KEY 后 Redeploy"
+echo "若 AI 未配置："
+echo "  GEMINI_API_KEY=你的密钥 bash scripts/set-gemini-env.sh && npx vercel --prod --yes"
+echo "  或在 Vercel → storage → Settings → Environment Variables 添加与 inner-shelter-ios 相同的 GEMINI_API_KEY"
