@@ -22,7 +22,7 @@ const DEFAULT_STATE = {
   spaces: [
     { id: 'master', emoji: '🛏️', name: '主卧', items: 12, containers: 3, confidence: 82 },
     { id: 'kitchen', emoji: '🍳', name: '厨房', items: 8, containers: 2, confidence: 91 },
-    { id: 'desk', emoji: '📚', name: '书桌区', items: 7, containers: 1, confidence: 54 },
+    { id: 'desk', emoji: '📚', name: '书桌区', items: 7, containers: 1, confidence: 78 },
   ],
   widgets: [
     { emoji: '🧼', name: '无菌枕巾', sub: '主卧 · 剩 9 张' },
@@ -34,6 +34,7 @@ const DEFAULT_STATE = {
     { id: 'c1', code: 'RB-MS-001', spaceId: 'master', emoji: '🪞', name: '主卧镜柜后层', loc: '主卧·镜柜后层', layer: '后层', items: 3, confirmed: '3天前' },
     { id: 'c2', code: 'RB-MS-002', spaceId: 'master', emoji: '👗', name: '主卧衣柜第三格', loc: '主卧·衣柜第三格', layer: '第三格', items: 2, confirmed: '今天' },
     { id: 'c3', code: 'RB-KT-001', spaceId: 'kitchen', emoji: '🧊', name: '厨房冰箱第二层', loc: '厨房·冰箱第二层', layer: '第二层', items: 2, confirmed: '1天前' },
+    { id: 'c4', code: 'RB-DS-001', spaceId: 'desk', emoji: '📒', name: '书桌右侧抽屉', loc: '书桌·右侧抽屉', layer: '上层', items: 3, confirmed: '2天前' },
   ],
   items: [
     { id: 'i1', spaceId: 'master', containerId: 'c1', containerCode: 'RB-MS-001', container: 'RB-MS-001 · 镜柜后层', emoji: '🌬️', name: 'Maple 止痒喷雾', loc: '镜子后第二层·底层被压', category: '护理', price: 18, expiry: '2026-06-14', pao: '12M', confidence: 73, spec: '100ml · 喷雾瓶', purchased: '2026-04-10', note: '被压在护手霜下面，左侧那瓶', kw: ['止痒', '喷雾', 'maple', '狗'] },
@@ -41,7 +42,7 @@ const DEFAULT_STATE = {
     { id: 'i3', spaceId: 'master', containerId: 'c2', containerCode: 'RB-MS-002', container: 'RB-MS-002 · 衣柜第三格', emoji: '🧼', name: '无菌枕巾（备用）', loc: '衣柜第三格·顶层', category: '寝具', qty: 9, confidence: 96, kw: ['枕巾', '无菌'] },
     { id: 'i4', spaceId: 'master', containerId: 'c2', containerCode: 'RB-MS-002', container: 'RB-MS-002 · 衣柜第三格', emoji: '💊', name: '维生素 D3+K2', loc: '衣柜第三格·中层', category: '补剂', price: 28, expiry: '2026-09-01', confidence: 88, kw: ['维生素', 'd3', 'k2'] },
     { id: 'i5', spaceId: 'kitchen', containerId: 'c3', containerCode: 'RB-KT-001', container: 'RB-KT-001 · 冰箱第二层', emoji: '🧀', name: '纯奶酪条', loc: '冰箱 2 层', category: '食品', confidence: 90, kw: ['奶酪', '食品'] },
-    { id: 'i6', spaceId: 'desk', containerId: null, containerCode: null, container: '书桌', emoji: '📒', name: 'CFA 草稿本', loc: '书桌椅子上', category: '文具', confidence: 45, kw: ['cfa', '草稿', '笔记'] },
+    { id: 'i6', spaceId: 'desk', containerId: 'c4', containerCode: 'RB-DS-001', container: 'RB-DS-001 · 书桌右侧抽屉', emoji: '📒', name: 'CFA 草稿本', loc: '书桌右侧抽屉·上层', category: '文具', confidence: 82, kw: ['cfa', '草稿', '笔记'] },
   ],
 };
 
