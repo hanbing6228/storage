@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'web');
-const files = ['index.html', 'styles.css', 'app.js', 'qr.js', 'guard.js', 'manifest.json', 'icon.svg'];
+const files = ['index.html', 'styles.css', 'app.js', 'qr.js', 'guard.js', 'manifest.json', 'icon.svg', 'portal-back.css'];
 
 function readApiUrl(filePath) {
   const lines = readFileSync(filePath, 'utf8').split('\n');
